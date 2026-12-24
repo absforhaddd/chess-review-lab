@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f1e1b" />
+  <meta name="description" content="Mobile-first, offline-ready Stockfish 19 Lite PGN Game Review web app." />
+  <title>Chess Review Lab</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/review.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+
+    <!-- STAGE 0: SPLASH SCREEN -->
+    <section id="view-splash" class="view splash-view" aria-label="Loading Chess Review Lab">
+      <div class="splash-badge-row">
+        <span class="status-pill mono">SF 19 Lite WASM</span>
+      </div>
+
+      <div class="splash-center">
+        <div class="splash-logo-box">
+          <img src="assets/logo.svg" width="104" height="86" fetchpriority="high" alt="Chess Review Lab logo" />
+        </div>
+        <span class="splash-kicker">Chess Review Lab</span>
+        <h1 class="splash-title">Game Review Lab</h1>
+        <p class="splash-desc">Fast, offline-ready Stockfish 19 Lite chess game analysis built for mobile browsers.</p>
+
+        <div class="progress-track">
+          <div id="splash-progress-bar" class="progress-fill" style="width: 18%;"></div>
+        </div>
+        <p id="splash-status-text" class="splash-status">Loading Stockfish 19 Lite...</p>
+      </div>
+
+      <button id="btn-skip-splash" type="button" class="skip-btn">Tap to Enter Immediately &rarr;</button>
+    </section>
+
+    <!-- STAGE 1: PGN HOME SCREEN -->
+    <section id="view-home" class="view hidden" aria-label="Paste PGN Home">
+      <header class="topbar">
+        <div class="topbar-group">
+          <a id="link-home-back-tg" href="index.html?from=review" class="icon-btn hidden" title="Back to Train and Grow" aria-label="Back to Train and Grow">
+            <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </a>
+          <div class="brand-mark">
+            <img src="assets/logo.svg" width="32" height="26" alt="Chess Review Lab" />
+          </div>
+          <div>
+            <div class="brand-name-row">
+              <span class="brand-name">Review Lab</span>
+              <span class="brand-tag">v1</span>
+            </div>
+            <p class="brand-sub">Chess.com-style PGN Game Review</p>
+          </div>
+        </div>
+
+        <div class="status-pill" id="engine-status-badge" aria-live="polite">
+          <span id="engine-status-dot" class="status-dot pulse"></span>
+          <span id="engine-status-label">Starting...</span>
+        </div>
+      </header>
+
+      <main class="content-scroll">
+        <div id="engine-error-panel" class="error-banner hidden">
+          <div style="font-weight:800;margin-bottom:4px;">Local Stockfish 19 Lite Failed to Load</div>
+          <p id="engine-error-reason" style="color:#e4e3df;margin-bottom:8px;">Check that engine/stockfish-19-lite-single.js and .wasm are hosted together.</p>
+          <button id="btn-retry-engine" type="button" class="btn-green-3d" style="min-height:38px;font-size:0.8rem;">Retry Engine Load</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <label for="pgn-input" class="card-title">Paste Your Game PGN</label>
+            <button id="btn-clear-pgn" type="button" class="chip-btn" style="min-height:32px;font-size:0.72rem;">Clear</button>
+          </div>
+          <p class="card-hint">Copy any Chess.com or Lichess PGN. Comments, clock times, and missing blank lines after headers are handled cleanly.</p>
+          <textarea id="pgn-input" class="pgn-textarea mono" rows="8" placeholder='[White "Player 1"]&#10;[Black "Player 2"]&#10;[WhiteElo "500"]&#10;[BlackElo "500"]&#10;[Result "0-1"]&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
+          <div id="pgn-error-box" class="error-banner hidden" role="alert"></div>
+          <button id="btn-submit-pgn" type="button" class="btn-green-3d full-width">Load Game Preview</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Quick-Test Sample Games</h2>
+          </div>
+          <div class="sample-list">
+            <button id="btn-sample-1" type="button" class="sample-btn">
+              <div>
+                <div class="sample-title">1. Anderrrrrrrrr2027 vs absrafod (Benchmark)</div>
+                <div class="sample-sub">67 moves, Elo 457 vs 500, 0-1 (Three Knights C46)</div>
+              </div>
+              <span class="sample-cta">Load</span>
+            </button>
+            <button id="btn-sample-2" type="button" class="sample-btn">
+              <div>
+                <div class="sample-title">2. Nelson vs absforhadboss</div>
+                <div class="sample-sub">22 moves, 0-1 (Wayward Queen Attack)</div>
+              </div>
+              <span class="sample-cta">Load</span>
+            </button>
+            <button id="btn-sample-3" type="button" class="sample-btn">
+              <div>
+                <div class="sample-title">3. Morphy's Opera Game</div>
+                <div class="sample-sub">17 moves, 1-0 (Brilliant sacrifices and mate)</div>
+              </div>
+              <span class="sample-cta">Load</span>
+            </button>
+            <button id="btn-sample-4" type="button" class="sample-btn">
+              <div>
+                <div class="sample-title">4. Berlin Endgame Draw</div>
+                <div class="sample-sub">14 moves, 1/2-1/2 (Draw border test)</div>
+              </div>
+              <span class="sample-cta">Load</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="footnote">Runs 100% locally in your browser with zero paid servers. Reports are saved safely in IndexedDB.</p>
+      </main>
+    </section>
+
+    <!-- STAGE 2: BOARD PREVIEW & MODE SELECTION -->
+    <section id="view-preview" class="view hidden" aria-label="Board Preview">
+      <header class="topbar">
+        <button id="btn-preview-back" type="button" class="icon-btn" aria-label="Back to PGN Home">
+          <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 class="topbar-title">Board Preview</h2>
+        <button id="btn-preview-home" type="button" class="chip-btn" aria-label="Home">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Home</span>
+        </button>
+      </header>
+
+      <div class="preview-body">
+        <div class="player-strip">
+          <div class="player-strip-left">
+            <div class="pawn-box-sm"><span id="preview-top-pawn" class="full-svg"></span></div>
+            <div style="min-width:0;">
+              <div id="preview-top-name" style="font-size:0.86rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Black</div>
+              <div id="preview-top-sub" style="font-size:0.68rem;color:#8b8985;">Black Pieces</div>
+            </div>
+          </div>
+          <span id="preview-moves-badge" class="meta-pill mono">0 moves</span>
+        </div>
+
+        <div class="board-wrap">
+          <div id="preview-board-grid" class="board-grid" aria-label="Preview chessboard"></div>
+        </div>
+
+        <div class="player-strip">
+          <div class="player-strip-left">
+            <div class="pawn-box-sm"><span id="preview-bottom-pawn" class="full-svg"></span></div>
+            <div style="min-width:0;">
+              <div id="preview-bottom-name" style="font-size:0.86rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">White</div>
+              <div id="preview-bottom-sub" style="font-size:0.68rem;color:#8b8985;">White Pieces</div>
+            </div>
+          </div>
+          <span id="preview-result-badge" class="meta-pill">*</span>
+        </div>
+
+        <div class="orientation-toggle" role="group" aria-label="Choose board side">
+          <button id="btn-view-white" type="button" class="orient-btn active">View as White</button>
+          <button id="btn-view-black" type="button" class="orient-btn">View as Black</button>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:0.76rem;font-weight:700;color:#c3c2be;text-align:center;">Choose Stockfish 19 Lite Depth:</div>
+          <div class="mode-grid">
+            <button id="btn-mode-fast" type="button" class="btn-dark-3d mode-btn">
+              <span class="mode-label">Fast</span>
+              <span id="fast-time-est" class="mode-depth">D12</span>
+              <span id="fast-saved-tag" class="mode-saved hidden">Saved</span>
+            </button>
+            <button id="btn-mode-balanced" type="button" class="btn-green-3d mode-btn">
+              <span class="mode-label">Balanced</span>
+              <span id="balanced-time-est" class="mode-depth">D14</span>
+              <span id="balanced-saved-tag" class="mode-saved hidden">Saved</span>
+            </button>
+            <button id="btn-mode-deep" type="button" class="btn-dark-3d mode-btn">
+              <span class="mode-label">Deep</span>
+              <span id="deep-time-est" class="mode-depth">D16</span>
+              <span id="deep-saved-tag" class="mode-saved hidden">Saved</span>
+            </button>
+          </div>
+          <div id="preview-cache-hint" class="cache-hint hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: LOADING PROGRESS SCREEN -->
+    <section id="view-loading" class="view hidden" aria-label="Analyzing game">
+      <header class="topbar">
+        <div class="topbar-group">
+          <span class="status-dot ready pulse"></span>
+          <h2 id="loading-title" class="topbar-title-sm">Analyzing...</h2>
+        </div>
+        <div class="topbar-group">
+          <span id="loading-mode-pill" class="meta-pill" style="text-transform:uppercase;color:#95b776;">Balanced</span>
+          <button id="btn-cancel-analysis" type="button" class="btn-danger-outline">Cancel</button>
+        </div>
+      </header>
+
+      <div class="preview-body">
+        <div class="loading-meta-row">
+          <span id="loading-top-name">Black</span>
+          <span id="loading-eval-live" class="meta-pill mono">0.00</span>
+        </div>
+
+        <div class="board-wrap">
+          <div id="loading-board-grid" class="board-grid" aria-label="Analysis chessboard"></div>
+        </div>
+
+        <div class="loading-meta-row">
+          <span id="loading-bottom-name">White</span>
+          <span id="loading-move-san" class="mono" style="color:#95b776;">Starting position</span>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span id="loading-step-label" style="font-size:0.78rem;font-weight:700;color:#c3c2be;">Running Stockfish 19 Lite...</span>
+            <span id="loading-percent-text" class="tabular-nums" style="font-size:1.1rem;font-weight:900;color:#81b64c;">0%</span>
+          </div>
+          <div class="progress-track progress-track-lg">
+            <div id="loading-bar-fill" class="progress-fill"></div>
+          </div>
+          <p id="loading-subtext" class="footnote" style="margin-top:8px;">Screen Wake Lock and background-pause protection are active.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 4: SUMMARY REPORT -->
+    <section id="view-summary" class="view view-summary hidden" aria-label="Game Review Summary">
+      <header class="topbar topbar-sticky">
+        <button id="btn-summary-back" type="button" class="icon-btn" aria-label="Back to PGN Home">
+          <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 class="topbar-title">Game Review</h2>
+        <div class="topbar-group">
+          <button id="btn-summary-home" type="button" class="chip-btn" aria-label="Home">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span>Home</span>
+          </button>
+          <button id="btn-summary-settings" type="button" class="icon-btn" aria-label="Open Settings">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-scroll">
+        <div class="coach-row" style="align-items:flex-end;">
+          <div class="coach-avatar coach-avatar-lg" id="summary-coach-avatar"></div>
+          <div class="coach-bubble" style="font-size:0.78rem;font-weight:600;" id="summary-coach-text">Ready to review your key moments!</div>
+        </div>
+
+        <div class="graph-box">
+          <div class="graph-click" id="eval-graph-container" role="button" tabindex="0" aria-label="Evaluation graph, tap to jump to move">
+            <svg id="eval-graph-svg" viewBox="0 0 360 96" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="graph-meta">
+            <span id="summary-opening-label" class="opening-label">Standard Opening</span>
+            <span>Tap graph to jump</span>
+          </div>
+        </div>
+
+        <div class="summary-grid-3 players-row">
+          <span class="row-label" style="padding-bottom:24px;">Players</span>
+          <div class="player-col">
+            <div id="winner-crown-white" class="crown-slot"></div>
+            <div id="summary-white-name" class="player-col-name">White</div>
+            <div id="summary-white-avatar-box" class="avatar-box"><div id="summary-white-pawn-svg" class="full-svg"></div></div>
+            <div class="side-caption"><span class="color-dot color-dot-w"></span><span>White</span></div>
+          </div>
+          <div class="player-col">
+            <div id="winner-crown-black" class="crown-slot"></div>
+            <div id="summary-black-name" class="player-col-name">Black</div>
+            <div id="summary-black-avatar-box" class="avatar-box"><div id="summary-black-pawn-svg" class="full-svg"></div></div>
+            <div class="side-caption"><span class="color-dot color-dot-b"></span><span>Black</span></div>
+          </div>
+        </div>
+
+        <div class="summary-grid-3 metric-row">
+          <span class="row-label">Accuracy</span>
+          <div id="summary-white-acc" class="score-box score-box-w tabular-nums">0.0</div>
+          <div id="summary-black-acc" class="score-box score-box-b tabular-nums">0.0</div>
+        </div>
+
+        <div id="summary-quality-rows" class="quality-list"></div>
+
+        <div class="summary-grid-3" style="padding:8px 0;border-top:1px solid #3d3b37;">
+          <span class="row-label">Game Rating</span>
+          <div>
+            <div id="summary-white-rating" class="score-box score-box-w tabular-nums">-</div>
+            <div id="summary-white-rating-note" class="rating-note"></div>
+          </div>
+          <div>
+            <div id="summary-black-rating" class="score-box score-box-b tabular-nums">-</div>
+            <div id="summary-black-rating-note" class="rating-note"></div>
+          </div>
+        </div>
+
+        <div class="phase-box">
+          <div class="summary-grid-3">
+            <span class="row-label">Opening</span>
+            <span id="phase-white-opening" class="phase-val tabular-nums">-</span>
+            <span id="phase-black-opening" class="phase-val tabular-nums">-</span>
+          </div>
+          <div class="summary-grid-3">
+            <span class="row-label">Middlegame</span>
+            <span id="phase-white-middle" class="phase-val tabular-nums">-</span>
+            <span id="phase-black-middle" class="phase-val tabular-nums">-</span>
+          </div>
+          <div class="summary-grid-3">
+            <span class="row-label">Endgame</span>
+            <span id="phase-white-end" class="phase-val tabular-nums">-</span>
+            <span id="phase-black-end" class="phase-val tabular-nums">-</span>
+          </div>
+        </div>
+
+        <div class="summary-actions-row">
+          <button id="btn-copy-json" type="button" class="chip-btn">Copy JSON Report</button>
+        </div>
+
+        <div id="summary-storage-badge" class="footnote"></div>
+      </main>
+
+      <div class="sticky-cta-bar">
+        <button id="btn-start-review" type="button" class="btn-green-3d full-width">Start Review</button>
+      </div>
+    </section>
+
+    <!-- STAGE 5: INTERACTIVE BOARD REVIEW -->
+    <section id="view-board" class="view view-board hidden" aria-label="Interactive Board Review">
+      <header class="topbar">
+        <div class="topbar-group">
+          <button id="btn-board-home" type="button" class="chip-btn" aria-label="Home">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span>Home</span>
+          </button>
+          <button id="btn-top-report" type="button" class="chip-btn" aria-label="Report">
+            <span>Report</span>
+          </button>
+        </div>
+
+        <h2 class="topbar-title-sm">Review</h2>
+
+        <div class="topbar-group">
+          <button id="btn-toggle-evalbar" type="button" class="chip-btn chip-btn-accent" style="font-size:0.68rem;">Eval: ON</button>
+          <button id="btn-board-settings" type="button" class="icon-btn" aria-label="Settings">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="board-review-top">
+        <div class="coach-row">
+          <div class="coach-avatar" id="board-coach-avatar"></div>
+          <div class="coach-bubble">
+            <div class="coach-head">
+              <div class="coach-head-left">
+                <span id="coach-quality-icon" class="coach-q-icon"></span>
+                <span id="coach-move-headline" class="coach-headline">Ready to review</span>
+              </div>
+              <span id="coach-score-pill" class="score-pill tabular-nums">+0.20</span>
+            </div>
+            <p id="coach-comment-body" class="coach-comment">Tap Forward or Next to step through your game.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-player-bar">
+        <div class="pawn-box-xs"><span id="top-player-pawn" class="full-svg"></span></div>
+        <div style="min-width:0;">
+          <div id="top-player-name" class="board-player-name">Black</div>
+          <div class="cap-row">
+            <div id="top-player-captured" class="cap-pieces"></div>
+            <span id="top-player-mat-diff" class="mat-diff tabular-nums"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-stage-row">
+        <div id="eval-bar-outer" class="eval-bar-outer" aria-hidden="true">
+          <div id="eval-bar-white-fill" class="eval-bar-white"></div>
+        </div>
+        <div class="board-wrap">
+          <div id="review-board-grid" class="board-grid" aria-label="Interactive review chessboard"></div>
+          <svg id="review-arrows-svg" viewBox="0 0 800 800" class="arrows-svg" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <div class="board-player-bar">
+        <div class="pawn-box-xs"><span id="bottom-player-pawn" class="full-svg"></span></div>
+        <div style="min-width:0;">
+          <div id="bottom-player-name" class="board-player-name">White</div>
+          <div class="cap-row">
+            <div id="bottom-player-captured" class="cap-pieces"></div>
+            <span id="bottom-player-mat-diff" class="mat-diff tabular-nums"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="move-strip-bar">
+        <button id="btn-strip-prev" type="button" class="icon-btn" aria-label="Previous Move">
+          <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div id="move-strip-scroll" class="move-strip-scroll" role="region" aria-label="Game moves list" tabindex="0"></div>
+        <button id="btn-strip-next" type="button" class="icon-btn" aria-label="Next Move">
+          <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <footer class="board-footer">
+        <button id="btn-bottom-report" type="button" class="foot-tab" aria-label="Back to Report">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span>Report</span>
+        </button>
+        <button id="btn-bottom-flip" type="button" class="foot-tab" aria-label="Flip Board">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+          <span>Flip</span>
+        </button>
+        <button id="btn-bottom-retry" type="button" class="foot-tab" aria-label="Reset to Start">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+          <span>Retry</span>
+        </button>
+        <button id="btn-bottom-mute" type="button" class="foot-tab" aria-label="Toggle Sound">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <span id="label-mute-btn">Sound</span>
+        </button>
+        <button id="btn-bottom-prev" type="button" class="step-btn" aria-label="Step Back">
+          <svg fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button id="btn-bottom-next" type="button" class="step-btn" aria-label="Step Forward">
+          <svg fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button id="btn-key-next" type="button" class="btn-green-3d next-key-btn">Next</button>
+      </footer>
+    </section>
+
+    <!-- NATIVE ACCESSIBLE SETTINGS DIALOG -->
+    <dialog id="settings-modal" class="crl-dialog" aria-label="Review Settings">
+      <div class="dialog-head">
+        <span style="font-size:0.95rem;font-weight:900;">Review Lab Settings</span>
+        <button id="btn-close-settings" type="button" class="icon-btn" aria-label="Close Settings">&times;</button>
+      </div>
+      <div class="dialog-rows">
+        <button id="btn-settings-go-home" type="button" class="btn-green-3d full-width">Home / Upload Another PGN</button>
+        <div class="setting-row">
+          <span>Show Evaluation Bar</span>
+          <button id="btn-modal-eval" type="button" class="chip-btn chip-btn-accent">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Show Tactical Arrows</span>
+          <button id="btn-modal-arrows" type="button" class="chip-btn chip-btn-accent">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Move Sound Effects</span>
+          <button id="btn-modal-sound" type="button" class="chip-btn chip-btn-accent">ON</button>
+        </div>
+        <div class="setting-row" style="border-bottom:none;">
+          <span>Saved Device Reports (IndexedDB)</span>
+          <button id="btn-clear-cache" type="button" class="btn-danger-outline" style="min-height:34px;">Clear Cache</button>
+        </div>
+      </div>
+      <button id="btn-done-settings" type="button" class="btn-dark-3d full-width">Close</button>
+    </dialog>
+
+    <div id="crl-toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Local Offline Modules (Zero External CDNs) -->
+  <script defer src="js/vendor/chess.js"></script>
+  <script defer src="js/pieces.js"></script>
+  <script defer src="js/sounds.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/pgn.js"></script>
+  <script defer src="js/rating.js"></script>
+  <script defer src="js/classifier.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/analyzer.js"></script>
+  <script defer src="js/board.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

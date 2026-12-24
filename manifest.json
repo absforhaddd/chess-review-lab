@@ -1,0 +1,18 @@
+{
+  "name": "Chess Review Lab",
+  "short_name": "Review Lab",
+  "description": "Mobile-first, offline-ready Stockfish 19 Lite PGN Game Review web app.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1f1e1b",
+  "theme_color": "#1f1e1b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
