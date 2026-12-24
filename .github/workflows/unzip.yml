@@ -1,0 +1,35 @@
+name: Unzip Project
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract ZIP and push files
+        run: |
+          ZIP_FILE=""
+          if [ -f "chess-review-lab-v1.zip" ]; then
+            ZIP_FILE="chess-review-lab-v1.zip"
+          else
+            for f in chess-review-lab*.zip; do
+              if [ -f "$f" ]; then ZIP_FILE="$f"; break; fi
+            done
+          fi
+          if [ -n "$ZIP_FILE" ]; then
+            unzip -o "$ZIP_FILE"
+            rm -f "$ZIP_FILE"
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if [ -n "$(git status --porcelain)" ]; then
+              git commit -m "Unzip Chess Review Lab web app"
+              git push
+            fi
+          fi
